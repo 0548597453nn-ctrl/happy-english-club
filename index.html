@@ -5105,5 +5105,665 @@ if(document.readyState==="loading"){
 </script>
 <!-- END WORKSHEET LEVEL CORRECTIONS -->
 
+<!-- HAPPY ENGLISH CLUB - MORE WORKSHEETS -->
+<script>
+(function(){
+"use strict";
+if(window.__heWorksheetExpansion2026)return;
+window.__heWorksheetExpansion2026=true;
+
+const C={
+ "צבעים":{
+  1:[
+   ["צבעו לפי ההוראה","paint","צבעו כל צורה בצבע הכתוב לידה"],
+   ["בחרו את הצבע","pickColor","הקיפו את שם הצבע המתאים לסימן"],
+   ["צבעים בבית","homeColor","צבעו חפצים מוכרים לפי ההוראות"]
+  ],
+  2:[
+   ["סדרו את אותיות הצבע","scrambleColors","סדרו את האותיות וכתבו את שם הצבע"],
+   ["מוצאים צבע במשפט","sentenceColors","קראו את המשפט, מצאו את שם הצבע והקיפו אותו"],
+   ["חיפוש צבעים","huntColors","מצאו את שמות הצבעים ברשת האותיות"]
+  ],
+  3:[
+   ["חידת צבעים","clueColors","קראו את הרמזים וכתבו את שם הצבע באנגלית"],
+   ["תקנו את שמות הצבעים","fixColors","תקנו את שגיאות הכתיב במילים"],
+   ["הוראות צביעה מורכבות","complexColors","קראו שתי הוראות ובצעו אותן לפי הסדר"]
+  ]
+ },
+ "מספרים":{
+  1:[
+   ["מספרים ונקודות","dots","ספרו נקודות וכתבו את הספרה המתאימה"],
+   ["סדר מספרים","orderNumbers","השלימו את המספרים החסרים"],
+   ["התאמת מספר וכמות","matchNumbers","מתחו קו בין הכמות לספרה המתאימה"]
+  ],
+  2:[
+   ["Count and Write","countStars","ספרו את הכוכבים וכתבו את הכמות באנגלית"],
+   ["מספר ומילה","numberWords","חברו כל מספר למילה האנגלית המתאימה"],
+   ["רצף מאתגר","numberSequence","השלימו רצפים של מספרים עד 20"]
+  ],
+  3:[
+   ["בעיות מילוליות","numberStories","קראו את הסיפור ופתרו את התרגיל"],
+   ["כתבו מספר במילים","spellNumbers","כתבו את המספרים באנגלית בלי בנק מילים"],
+   ["מצא את החוקיות","numberLogic","גלו את החוקיות והשלימו את הרצף"]
+  ]
+ },
+ "בעלי חיים":{
+  1:[
+   ["התאמת חיות","animalNames","מתחו קו בין תמונת החיה לשמה באנגלית"],
+   ["מי מסתתר?","animalChoice","הקיפו את המילה שמתאימה לתמונה"],
+   ["ספרו חיות","animalCount","ספרו את החיות וכתבו את המספר"]
+  ],
+  2:[
+   ["השלימו שם של חיה","animalMissing","השלימו אותיות חסרות בשם החיה"],
+   ["מיון בעלי חיים","animalGroups","מיינו את החיות לחיות משק וחיות בר"],
+   ["חפשו את החיה","animalSentence","קראו משפטים והקיפו את שמות החיות"]
+  ],
+  3:[
+   ["First Letter Animals","animalFirst","הסתכלו על התמונה ובחרו את האות הראשונה בלי רמז של מילה"],
+   ["מי אני?","animalRiddles","קראו רמזים וכתבו את שם החיה באנגלית"],
+   ["כתיבה לפי תמונות","animalWrite","כתבו בעצמכם את השם באנגלית לכל חיה"]
+  ]
+ }
+};
+
+const COLORS=[
+ "red","blue","green","yellow",
+ "orange","pink","purple","black"
+];
+
+const ANIMALS=[
+ ["cat","🐱"],["dog","🐶"],["fish","🐟"],
+ ["bird","🐦"],["lion","🦁"],["cow","🐮"],
+ ["frog","🐸"],["rabbit","🐰"]
+];
+
+const NUMWORD=[
+ "zero","one","two","three","four","five",
+ "six","seven","eight","nine","ten",
+ "eleven","twelve","thirteen","fourteen",
+ "fifteen","sixteen","seventeen","eighteen",
+ "nineteen","twenty"
+];
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+}[c]));
+
+const row=s=>`<div class="heXRow">${s}</div>`;
+
+const panel=(title,body)=>`
+ <h3 style="text-align:center">${esc(title)}</h3>
+ <p style="direction:rtl;text-align:right;font-weight:bold">
+ הוראות בעברית: ${esc(body)}
+ </p>`;
+
+const dots=n=>"● ".repeat(n);
+
+const stars=n=>`
+ <div class="heXStars">${"☆ ".repeat(n)}</div>`;
+
+const animalArt=(word,icon)=>`
+ <div class="heXAnimal">${icon}</div>`;
+
+function taskHtml(kind,title,instruction){
+ let content="";
+
+ switch(kind){
+
+ case "paint":
+  content=COLORS.slice(0,6).map((c,i)=>
+   row(`${i+1}. <span class="heXShape">◯</span> ${c}`)
+  ).join("");
+  break;
+
+ case "pickColor":
+  content=[
+   ["🔴","red","blue","green"],
+   ["🔵","yellow","blue","pink"],
+   ["🟡","yellow","red","black"],
+   ["🟢","orange","green","blue"],
+   ["🟠","orange","pink","red"],
+   ["🟣","purple","yellow","green"]
+  ].map((a,i)=>row(
+   `${i+1}. ${a[0]} &nbsp; ${a.slice(1).join(" / ")}`
+  )).join("");
+  break;
+
+ case "homeColor":
+  content=[
+   ["sun","yellow","☀"],
+   ["apple","red","◯"],
+   ["tree","green","♧"],
+   ["cloud","blue","☁"],
+   ["balloon","purple","◯"]
+  ].map((a,i)=>row(
+   `${i+1}. ${a[2]} &nbsp; Color the ${a[0]} ${a[1]}.`
+  )).join("");
+  break;
+
+ case "scrambleColors":
+  content=[
+   "d e r","e u l b","e e r g n",
+   "k p i n","o l l e w y","k c a l b"
+  ].map((s,i)=>row(
+   `${i+1}. ${s} &nbsp; __________________`
+  )).join("");
+  break;
+
+ case "sentenceColors":
+  content=[
+   "The sun is yellow.",
+   "I have a blue bag.",
+   "My apple is red.",
+   "The frog is green.",
+   "She has a pink hat.",
+   "The cat is black."
+  ].map((s,i)=>row(`${i+1}. ${s}`)).join("");
+  break;
+
+ case "huntColors":
+  content=[
+   "R E D C A T B L",
+   "B L U E S O P A",
+   "G R E E N T Y C",
+   "P I N K M A O K",
+   "B L A C K S F G",
+   "Y E L L O W I T",
+   "חפשו: red, blue, green, pink, black, yellow"
+  ].map(row).join("");
+  break;
+
+ case "clueColors":
+  content=[
+   "The sun is this color.",
+   "Grass is this color.",
+   "A strawberry is this color.",
+   "The sky can be this color.",
+   "A ripe orange is this color.",
+   "Snow is this color."
+  ].map((s,i)=>row(
+   `${i+1}. ${s}  _____________`
+  )).join("");
+  break;
+
+ case "fixColors":
+  content=[
+   "reed","bule","gren","yelow",
+   "purpel","orenge","pnik"
+  ].map((s,i)=>row(
+   `${i+1}. ${s}  → ________________`
+  )).join("");
+  break;
+
+ case "complexColors":
+  content=[
+   "Color the big circle blue and the small circle red.",
+   "Color two stars yellow and one star green.",
+   "Color the first square pink and the last square black.",
+   "Color the triangle orange and the circle purple."
+  ].map((s,i)=>row(
+   `${i+1}. ${s}
+    <div class="heXShapes">◯ ◯ △ □ ☆ ☆ ☆</div>`
+  )).join("");
+  break;
+
+ case "dots":
+  content=[2,4,1,6,3,5].map((n,i)=>
+   row(`${i+1}. ${dots(n)} &nbsp; ______`)
+  ).join("");
+  break;
+
+ case "orderNumbers":
+  content=[
+   "1, 2, __, 4, __",
+   "5, __, 7, __, 9",
+   "__, 2, 3, __, 5",
+   "6, 7, __, 9, __",
+   "2, __, 4, __, 6"
+  ].map((s,i)=>row(`${i+1}. ${s}`)).join("");
+  break;
+
+ case "matchNumbers":
+  content=[2,4,1,5,3,6].map((n,i)=>row(
+   `${i+1}. ${dots(n)}
+    &nbsp; ───────── ${[5,1,6,2,4,3][i]}`
+  )).join("");
+  break;
+
+ case "countStars":
+  content=[3,5,2,8,10,12,7].map((n,i)=>row(
+   `<span>${i+1}. </span>
+    ${stars(n)}
+    <div>Write in English: __________________</div>`
+  )).join("");
+  break;
+
+ case "numberWords":
+  content=[11,13,15,17,19,20].map((n,i)=>row(
+   `${i+1}. ${n}
+    &nbsp; ─────────
+    &nbsp; ${NUMWORD[[19,11,20,13,17,15][i]]}`
+  )).join("");
+  break;
+
+ case "numberSequence":
+  content=[
+   "11, 12, __, 14, __",
+   "15, __, 17, __, 19",
+   "2, 4, 6, __, __",
+   "10, 12, 14, __, __",
+   "20, 19, __, 17, __"
+  ].map((s,i)=>row(`${i+1}. ${s}`)).join("");
+  break;
+
+ case "numberStories":
+  content=[
+   "I have 7 apples. I get 4 more. How many?",
+   "There are 15 birds. 5 fly away. How many are left?",
+   "I see 6 cats and 8 dogs. How many animals?",
+   "There are 20 pencils. I give away 9. How many remain?"
+  ].map((s,i)=>row(
+   `${i+1}. ${s}
+    <div>Answer: ___________________</div>`
+  )).join("");
+  break;
+
+ case "spellNumbers":
+  content=[12,16,19,14,20,11,18,15].map((n,i)=>
+   row(`${i+1}. ${n} → ____________________`)
+  ).join("");
+  break;
+
+ case "numberLogic":
+  content=[
+   "3, 6, 9, __, __",
+   "20, 18, 16, __, __",
+   "1, 3, 5, __, __",
+   "4, 8, 12, __, __",
+   "19, 16, 13, __, __"
+  ].map((s,i)=>row(`${i+1}. ${s}`)).join("");
+  break;
+
+ case "animalNames":
+  content=ANIMALS.slice(0,6).map((a,i)=>row(
+   `${i+1}. ${animalArt(...a)}
+    ────────
+    ${["fish","cow","dog","lion","cat","bird"][i]}`
+  )).join("");
+  break;
+
+ case "animalChoice":
+  content=ANIMALS.slice(0,6).map((a,i)=>row(
+   `${i+1}. ${animalArt(...a)}
+    &nbsp; ${a[0]} /
+    ${ANIMALS[(i+3)%8][0]} /
+    ${ANIMALS[(i+5)%8][0]}`
+  )).join("");
+  break;
+
+ case "animalCount":
+  content=[
+   ["🐱",3],["🐶",2],["🐟",5],
+   ["🐦",4],["🐮",3]
+  ].map((a,i)=>row(
+   `${i+1}. ${a[0].repeat(a[1])} &nbsp; ______`
+  )).join("");
+  break;
+
+ case "animalMissing":
+  content=ANIMALS.map((a,i)=>row(
+   `${i+1}. ${animalArt(...a)}
+    &nbsp; ${a[0][0]}
+    ${"_ ".repeat(a[0].length-2)}
+    ${a[0].slice(-1)}
+    &nbsp; _________`
+  )).join("");
+  break;
+
+ case "animalGroups":
+  content=[
+   "Words: lion, cow, rabbit, horse, zebra, pig, sheep, monkey",
+   "Farm animals: __________________________________",
+   "Wild animals: __________________________________"
+  ].map(row).join("");
+  break;
+
+ case "animalSentence":
+  content=[
+   "The dog runs fast.",
+   "The fish swims in water.",
+   "I see a little rabbit.",
+   "The lion is big.",
+   "The bird can fly.",
+   "The cow eats grass."
+  ].map((s,i)=>row(`${i+1}. ${s}`)).join("");
+  break;
+
+ case "animalFirst":
+  content=ANIMALS.map((a,i)=>{
+   const opts=[
+    a[0][0].toUpperCase(),"M","S","T"
+   ].filter((v,j,arr)=>arr.indexOf(v)===j);
+   while(opts.length<4)opts.push("B");
+
+   return row(
+    `${i+1}. ${animalArt(...a)}
+     &nbsp; ${opts.sort().join(" / ")}`
+   );
+  }).join("");
+  break;
+
+ case "animalRiddles":
+  content=[
+   "I swim and have fins.",
+   "I say meow.",
+   "I am a big wild cat.",
+   "I fly and have wings.",
+   "I jump and have long ears.",
+   "I live on a farm and give milk."
+  ].map((s,i)=>row(
+   `${i+1}. ${s} ______________`
+  )).join("");
+  break;
+
+ case "animalWrite":
+  content=ANIMALS.map((a,i)=>row(
+   `${i+1}. ${animalArt(...a)}
+    &nbsp; ___________________`
+  )).join("");
+  break;
+ }
+
+ return panel(title,instruction)+content;
+}
+
+function idFor(topic,level,index){
+ return "he-extra-"+({
+  "צבעים":"color",
+  "מספרים":"number",
+  "בעלי חיים":"animal"
+ }[topic])+"-"+level+"-"+index;
+}
+
+function openSheet(topic,level,entry,index){
+ const [title,kind,instruction]=entry;
+
+ if(typeof window.worksheetModal!=="function"){
+  alert("לא נמצאה תצוגת דפי העבודה. יש לרענן את האתר.");
+  return;
+ }
+
+ const css=`
+ <style>
+ .heXRow{
+  padding:13px 8px;
+  border-bottom:1px dashed #bbb;
+  font-size:18px;
+  break-inside:avoid;
+  direction:ltr;
+  text-align:left;
+  min-height:35px
+ }
+ .heXStars{
+  font-size:27px;
+  letter-spacing:3px;
+  line-height:1.7;
+  max-width:350px
+ }
+ .heXAnimal{
+  font-size:43px;
+  display:inline-block;
+  vertical-align:middle
+ }
+ .heXShape{font-size:42px}
+ .heXShapes{
+  font-size:34px;
+  letter-spacing:12px;
+  margin:12px 0
+ }
+ </style>`;
+
+ window.worksheetModal(
+  title,
+  topic,
+  instruction,
+  css+taskHtml(kind,title,instruction)
+ );
+
+ const sheet=document.querySelector("#modalRoot .sheet");
+ const actions=sheet?.querySelector(".printAction");
+
+ if(!actions)return;
+
+ const download=document.createElement("button");
+ download.type="button";
+ download.className="primary noPrint";
+ download.textContent="⬇️ הורדת דף העבודה";
+
+ download.onclick=()=>{
+  const content=`<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)}</title>
+<style>
+body{
+ font-family:Arial,sans-serif;
+ color:black;
+ background:white
+}
+main{max-width:185mm;margin:auto}
+.heXRow{
+ padding:13px 8px;
+ border-bottom:1px dashed #aaa;
+ font-size:18px;
+ direction:ltr;
+ min-height:35px;
+ break-inside:avoid
+}
+.heXStars{
+ font-size:27px;
+ letter-spacing:3px;
+ line-height:1.7
+}
+.heXAnimal{
+ font-size:42px;
+ display:inline-block
+}
+.heXShape{font-size:42px}
+.heXShapes{
+ font-size:34px;
+ letter-spacing:12px
+}
+@page{size:A4;margin:10mm}
+</style>
+</head>
+<body>
+<main>
+<h2>${esc(title)}</h2>
+${taskHtml(kind,title,instruction)}
+</main>
+</body>
+</html>`;
+
+  const blob=new Blob(
+   [content],
+   {type:"text/html;charset=utf-8"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="happy-english-"+
+   idFor(topic,level,index)+".html";
+
+  document.body.append(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+
+  try{
+   const key="happyEnglishClubProgressV4";
+   const data=JSON.parse(
+    localStorage.getItem(key)||"{}"
+   );
+   data[idFor(topic,level,index)]=true;
+   localStorage.setItem(key,JSON.stringify(data));
+  }catch(e){}
+
+  const card=document.querySelector(
+   `[data-extra-id="${idFor(topic,level,index)}"] .heExtraStatus`
+  );
+  if(card)card.textContent="✅ בוצע";
+ };
+
+ actions.prepend(download);
+}
+
+function makeCard(topic,level,entry,index){
+ const [title,kind,instruction]=entry;
+ const id=idFor(topic,level,index);
+
+ const card=document.createElement("article");
+ card.className="heCorrectedCard heExtraCard";
+ card.dataset.extraId=id;
+
+ card.innerHTML=`
+ <div class="heXCard">
+  <div style="font-size:34px">
+   ${topic==="צבעים"?"🎨":topic==="מספרים"?"🔢":"🐾"}
+  </div>
+  <strong>${esc(title)}</strong>
+  <p>${esc(instruction)}</p>
+  <small>רמה ${level} | ${esc(topic)}</small>
+  <p class="heExtraStatus"></p>
+  <button class="heExtraOpen" type="button">
+   פתיחת דף עבודה
+  </button>
+ </div>`;
+
+ card.querySelector("button").onclick=
+  ()=>openSheet(topic,level,entry,index);
+
+ let state={};
+ try{
+  state=JSON.parse(
+   localStorage.getItem("happyEnglishClubProgressV4")||"{}"
+  );
+ }catch(e){}
+
+ card.querySelector(".heExtraStatus").textContent=
+  state[id]?"✅ בוצע":"○ טרם בוצע";
+
+ return card;
+}
+
+function sync(){
+ const root=document.getElementById("heCorrectedWorksheets");
+ if(!root)return;
+
+ const grid=root.querySelector(".heCorrectedGrid");
+ if(!grid)return;
+
+ const selected=Array.from(
+  root.querySelectorAll(".heCorrectedButtons")
+ ).map(row=>
+  row.querySelector("button.selected")?.textContent||""
+ );
+
+ const topic=["צבעים","מספרים","בעלי חיים"]
+  .find(t=>selected[0]?.includes(t));
+
+ const level=Number(
+  selected[1]?.match(/רמה\s*(\d)/)?.[1]
+ );
+
+ grid.querySelectorAll(".heExtraCard")
+  .forEach(n=>n.remove());
+
+ grid.querySelectorAll(".heCorrectedCard")
+  .forEach(card=>{
+   const title=card.querySelector("h3")
+    ?.textContent?.trim();
+
+   if(["Count and Write","First Letter Animals"].includes(title)){
+    card.remove();
+   }
+  });
+
+ if(!topic||!level)return;
+
+ C[topic][level].forEach((entry,index)=>
+  grid.append(makeCard(topic,level,entry,index))
+ );
+
+ const count=grid.children.length;
+
+ const counter=Array.from(root.children)
+  .find(n=>n.tagName==="P"&&
+   n.textContent.includes("דפי עבודה"));
+
+ if(counter){
+  counter.textContent=
+   topic+" | רמה "+level+
+   " | "+count+" דפי עבודה";
+ }
+}
+
+function init(){
+ const root=document.getElementById("heCorrectedWorksheets");
+ if(!root)return;
+
+ const style=document.createElement("style");
+
+ style.textContent=`
+ .heXCard{
+  border-radius:16px;
+  background:white;
+  padding:5px
+ }
+ .heXCard strong{
+  display:block;
+  margin:9px 0;
+  font-size:17px
+ }
+ .heXCard p{
+  font-size:13px;
+  color:#617086
+ }
+ .heExtraOpen{
+  background:#7655df;
+  color:white;
+  border:0;
+  border-radius:12px;
+  padding:11px;
+  cursor:pointer
+ }
+ .heExtraStatus{
+  font-weight:bold
+ }`;
+
+ document.head.append(style);
+
+ root.addEventListener("click",e=>{
+  if(e.target.closest(".heCorrectedButtons button")){
+   queueMicrotask(sync);
+  }
+ });
+
+ sync();
+}
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",init);
+}else{
+ init();
+}
+})();
+</script>
+<!-- END HAPPY ENGLISH CLUB MORE WORKSHEETS -->
+
 </body>
 </html>
