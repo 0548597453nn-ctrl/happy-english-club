@@ -5765,5 +5765,540 @@ if(document.readyState==="loading"){
 </script>
 <!-- END HAPPY ENGLISH CLUB MORE WORKSHEETS -->
 
+<!-- HAPPY ENGLISH CLUB - WORKSHEET REPAIRS -->
+<style>
+.heRepairCard{
+ background:white;border:1px solid #ddd0f8;
+ border-radius:17px;padding:18px
+}
+.heRepairCard h3{color:#6746b8;margin:8px 0}
+.heRepairCard button,.heRepairButton{
+ background:#7655df;color:white;border:0;
+ border-radius:12px;padding:11px 16px;
+ font-weight:bold;cursor:pointer
+}
+#heRepairModal{
+ display:none;position:fixed;inset:0;
+ z-index:999999;background:#262238b8;
+ overflow:auto;padding:18px
+}
+.heRepairDialog{
+ background:white;max-width:810px;
+ margin:15px auto;padding:22px;
+ border-radius:19px;color:#222
+}
+.heRepairPaper{
+ background:white;color:black;
+ direction:ltr;text-align:left;
+ padding:15px;font-family:Arial,sans-serif
+}
+.heRepairPaper h2{text-align:center}
+.heRepairInstruction{
+ direction:rtl;text-align:right;
+ font-weight:bold;border-bottom:2px solid #bbb;
+ padding:12px;margin-bottom:15px
+}
+.heRepairLine{
+ direction:ltr;text-align:left;
+ padding:12px 5px;border-bottom:1px dashed #bbb;
+ font-size:19px;break-inside:avoid
+}
+.heRepairWordBank{
+ border:2px solid #888;padding:15px;
+ margin-top:22px;text-align:center
+}
+.heRepairShapes{
+ display:grid;grid-template-columns:repeat(2,1fr);
+ gap:15px
+}
+.heRepairObject{
+ border:1px solid #bbb;text-align:center;
+ padding:12px;break-inside:avoid
+}
+.heRepairObject svg{width:100%;max-height:170px}
+.heRepairStars{
+ font-size:32px;letter-spacing:4px;
+ line-height:1.6;word-break:normal
+}
+.heRepairAnswer{
+ padding:10px 0;font-size:18px
+}
+.heRepairActions{
+ display:flex;gap:10px;flex-wrap:wrap;
+ justify-content:center;margin-bottom:15px
+}
+@media print{
+ body *{visibility:hidden!important}
+ #heRepairModal,#heRepairModal *{
+  visibility:visible!important
+ }
+ #heRepairModal{
+  display:block!important;position:absolute;
+  background:white;inset:0;padding:0;overflow:visible
+ }
+ .heRepairDialog{margin:0;padding:0;max-width:none}
+ .heRepairActions{display:none!important}
+ @page{size:A4;margin:10mm}
+}
+</style>
+
+<script>
+(function(){
+"use strict";
+if(window.__heWorksheetRepairV1)return;
+window.__heWorksheetRepairV1=true;
+
+const ROOT="heCorrectedWorksheets";
+const KEY="happyEnglishClubProgressV4";
+
+const $=(s,p=document)=>p.querySelector(s);
+const $$=(s,p=document)=>Array.from(p.querySelectorAll(s));
+
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+}[c]));
+
+const line=s=>`<div class="heRepairLine">${s}</div>`;
+
+const animalList=[
+ ["cat","🐱"],["dog","🐶"],["fish","🐟"],
+ ["bird","🐦"],["lion","🦁"],["cow","🐮"],
+ ["frog","🐸"],["rabbit","🐰"]
+];
+
+function shuffle(a){
+ const out=[...a];
+ for(let i=out.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [out[i],out[j]]=[out[j],out[i]];
+ }
+ return out;
+}
+
+function done(id){
+ try{
+  return JSON.parse(localStorage.getItem(KEY)||"{}")[id]===true;
+ }catch(e){return false}
+}
+
+function mark(id){
+ try{
+  const data=JSON.parse(localStorage.getItem(KEY)||"{}");
+  data[id]=true;
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){}
+ refresh();
+}
+
+let active=null;
+
+function currentSelection(){
+ const root=document.getElementById(ROOT);
+ if(!root)return null;
+ const rows=$$(".heCorrectedButtons",root);
+ if(rows.length<2)return null;
+
+ const topic=$("button.selected",rows[0])?.textContent.trim();
+ const levelText=$("button.selected",rows[1])?.textContent||"";
+ const level=Number(levelText.match(/רמה\s*(\d)/)?.[1]);
+
+ return {root,topic,level,grid:$(".heCorrectedGrid",root)};
+}
+
+function getTitle(card){
+ return (
+  $(".heXCard strong",card)?.textContent||
+  $(".heUnifiedCard h3",card)?.textContent||
+  $(".hecCard strong",card)?.textContent||
+  ""
+ ).trim();
+}
+
+function objectSVG(kind){
+ const head='<svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" fill="white" stroke="black" stroke-width="4" stroke-linejoin="round">';
+ let art="";
+
+ if(kind==="sun"){
+  art='<circle cx="100" cy="90" r="39"/>';
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6;
+   art+=`<line x1="${100+Math.cos(a)*51}" y1="${90+Math.sin(a)*51}" x2="${100+Math.cos(a)*73}" y2="${90+Math.sin(a)*73}"/>`;
+  }
+ }
+ if(kind==="apple"){
+  art='<path d="M100 65 C35 20 26 110 63 145 Q100 175 137 145 C177 102 164 26 100 65Z"/><path d="M100 67 Q90 43 106 25"/><path d="M101 40 Q137 13 145 43 Q124 60 101 40Z"/>';
+ }
+ if(kind==="tree"){
+  art='<rect x="88" y="91" width="24" height="73"/><circle cx="100" cy="66" r="51"/><circle cx="64" cy="83" r="30"/><circle cx="137" cy="82" r="30"/>';
+ }
+ if(kind==="cloud"){
+  art='<path d="M45 125 Q15 100 44 83 Q35 43 76 52 Q105 16 134 55 Q178 52 171 93 Q189 130 148 130 Z"/>';
+ }
+ if(kind==="balloon"){
+  art='<ellipse cx="100" cy="68" rx="47" ry="55"/><path d="M100 122 L95 135 L105 135Z M100 135 Q65 156 100 176"/>';
+ }
+ return head+art+"</svg>";
+}
+
+function fixContent(kind){
+ let html="";
+ let instruction="";
+ let title="";
+
+ if(kind==="homeColor"){
+  title="צבעים בבית";
+  instruction="הביטו בציורים. קראו את הצבע באנגלית מתחת לכל ציור וצבעו בהתאם.";
+  const objects=[
+   ["sun","yellow"],["apple","red"],
+   ["tree","green"],["cloud","blue"],
+   ["balloon","purple"]
+  ];
+  html='<div class="heRepairShapes">'+objects.map(
+   ([name,color])=>`<div class="heRepairObject">
+    ${objectSVG(name)}
+    <div>Color the ${name} <b>${color}</b>.</div>
+   </div>`
+  ).join("")+"</div>";
+ }
+
+ if(kind==="countStars"){
+  title="Count and Write";
+  instruction="ספרו את הכוכבים בכל קבוצה וכתבו באנגלית את הכמות. המספר אינו מופיע כרמז.";
+  const amounts=[3,5,2,8,10,12,7];
+  html=amounts.map(n=>
+   line(`<div class="heRepairStars">${"☆ ".repeat(n)}</div>
+   <div>Write in English: ____________________</div>`)
+  ).join("");
+ }
+
+ if(kind==="orderNumbers"){
+  title="סדר מספרים באנגלית";
+  instruction="השלימו את המילים החסרות באנגלית לפי סדר המספרים.";
+  const rows=[
+   "one, two, ______, four",
+   "three, ______, five, six",
+   "six, seven, ______, nine",
+   "two, ______, four, five",
+   "seven, eight, ______, ten"
+  ];
+  html=rows.map((s,i)=>line(`${i+1}. ${s}`)).join("");
+ }
+
+ if(kind==="numberLogic"){
+  title="חוקיות של מספרים באנגלית";
+  instruction="קראו את המספרים הכתובים באנגלית, גלו את החוקיות וכתבו באנגלית את המילים החסרות.";
+  const rows=[
+   "two, four, six, ______, ______",
+   "twenty, eighteen, sixteen, ______, ______",
+   "one, three, five, ______, ______",
+   "four, eight, twelve, ______, ______",
+   "nineteen, sixteen, thirteen, ______, ______"
+  ];
+  html=rows.map((s,i)=>line(`${i+1}. ${s}`)).join("");
+ }
+
+ if(kind==="numberStories"){
+  title="בעיות מילוליות באנגלית";
+  instruction="קראו את הבעיות באנגלית. כל המספרים כתובים במילים. פתרו וכתבו את התשובה באנגלית.";
+  const rows=[
+   "I have seven apples. I get four more. How many apples do I have?",
+   "There are fifteen birds. Five fly away. How many birds are left?",
+   "I see six cats and eight dogs. How many animals are there?",
+   "There are twenty pencils. I give away nine. How many pencils remain?",
+   "I have twelve balloons. Three pop. How many balloons are left?"
+  ];
+  html=rows.map((s,i)=>
+   line(`${i+1}. ${s}<div class="heRepairAnswer">Answer in English: ____________________</div>`)
+  ).join("");
+ }
+
+ if(kind==="animalChoice"){
+  title="מי מסתתר?";
+  instruction="הביטו בתמונה והקיפו את שם בעל החיים באנגלית. סדר התשובות משתנה בכל שאלה.";
+  const animals=shuffle(animalList);
+  html=animals.map((a,i)=>{
+   const wrong=shuffle(animalList.filter(x=>x[0]!==a[0])).slice(0,2).map(x=>x[0]);
+   const choices=shuffle([a[0],...wrong]);
+   return line(`${i+1}. <span style="font-size:38px">${a[1]}</span>
+    &nbsp; ${choices.join(" / ")}`);
+  }).join("");
+ }
+
+ if(kind==="animalFirst"){
+  title="First Letter Animals";
+  instruction="הביטו בתמונה בלבד. חשבו מה שם החיה באנגלית והקיפו את האות הראשונה המתאימה.";
+  html=shuffle(animalList).map((a,i)=>{
+   const correct=a[0][0].toUpperCase();
+   const other=shuffle("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")
+    .filter(x=>x!==correct)).slice(0,3);
+   const choices=shuffle([correct,...other]);
+   return line(`${i+1}. <span style="font-size:38px">${a[1]}</span>
+    &nbsp; ${choices.join(" / ")}`);
+  }).join("");
+ }
+
+ if(kind==="animalCount"){
+  title="ספרו וכתבו באנגלית";
+  instruction="ספרו את בעלי החיים וכתבו את הכמות במילים באנגלית. זו פעילות בנושא מספרים.";
+  const rows=[
+   ["🐱",3],["🐶",2],["🐟",5],
+   ["🐦",4],["🐮",6]
+  ];
+  html=rows.map(([icon,n],i)=>
+   line(`${i+1}. <span style="font-size:28px">${icon.repeat(n)}</span>
+    <div>Write in English: ____________________</div>`)
+  ).join("");
+ }
+
+ if(kind==="animalRiddles"){
+  title="מי אני?";
+  instruction="קראו את הרמזים באנגלית וכתבו את שם החיה. אפשר להיעזר בבנק המילים שבתחתית הדף.";
+  const riddles=[
+   "I swim and have fins.",
+   "I say meow.",
+   "I am a big wild cat.",
+   "I fly and have wings.",
+   "I jump and have long ears.",
+   "I live on a farm and give milk."
+  ];
+  html=riddles.map((s,i)=>
+   line(`${i+1}. ${s} &nbsp; ______________`)
+  ).join("");
+  html+=`<div class="heRepairWordBank">
+   <b>בנק מילים - Word Bank</b>
+   <p>${shuffle(["fish","cat","lion","bird","rabbit","cow"]).join(" • ")}</p>
+  </div>`;
+ }
+
+ return {title,instruction,html};
+}
+
+function openRepair(kind,id){
+ const data=fixContent(kind);
+ let modal=document.getElementById("heRepairModal");
+
+ if(!modal){
+  modal=document.createElement("div");
+  modal.id="heRepairModal";
+  document.body.append(modal);
+ }
+
+ const paper=`
+ <div class="heRepairPaper">
+  <h2>${escapeHTML(data.title)}</h2>
+  <div>Name: __________________ Date: __________</div>
+  <div class="heRepairInstruction">
+   הוראות: ${escapeHTML(data.instruction)}
+  </div>
+  ${data.html}
+ </div>`;
+
+ modal.innerHTML=`
+  <div class="heRepairDialog">
+   <div class="heRepairActions">
+    <button class="heRepairButton" id="heRepairDownload">⬇️ הורדת הדף</button>
+    <button class="heRepairButton" id="heRepairPrint">🖨️ הדפסה</button>
+    <button class="heRepairButton" id="heRepairClose">✕ סגירה</button>
+   </div>
+   ${paper}
+  </div>`;
+
+ modal.style.display="block";
+ modal.scrollTop=0;
+
+ $("#heRepairClose",modal).onclick=()=>{
+  modal.style.display="none";
+ };
+ $("#heRepairPrint",modal).onclick=()=>window.print();
+
+ $("#heRepairDownload",modal).onclick=()=>{
+  const file=`<!DOCTYPE html>
+<html lang="he">
+<head><meta charset="UTF-8">
+<title>${escapeHTML(data.title)}</title>
+<style>
+body{font-family:Arial;color:black;background:white}
+main{max-width:185mm;margin:auto}
+.heRepairPaper{direction:ltr;text-align:left}
+.heRepairPaper h2{text-align:center}
+.heRepairInstruction{direction:rtl;text-align:right;
+font-weight:bold;padding:12px;border-bottom:2px solid #aaa}
+.heRepairLine{padding:12px 5px;border-bottom:1px dashed #aaa;
+font-size:19px;break-inside:avoid}
+.heRepairShapes{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.heRepairObject{text-align:center;border:1px solid #bbb;padding:12px}
+.heRepairObject svg{width:100%;max-height:170px}
+.heRepairStars{font-size:32px;letter-spacing:4px;line-height:1.6}
+.heRepairWordBank{border:2px solid #888;padding:15px;text-align:center}
+@page{size:A4;margin:10mm}
+</style></head>
+<body><main>${paper}</main></body></html>`;
+
+  const blob=new Blob([file],{type:"text/html;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="Happy-English-"+kind+".html";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  mark(id);
+ };
+}
+
+const corrections={
+ "צבעים בבית":"homeColor",
+ "סדר מספרים":"orderNumbers",
+ "Count and Write":"countStars",
+ "בעיות מילוליות":"numberStories",
+ "מצא את החוקיות":"numberLogic",
+ "מי מסתתר?":"animalChoice",
+ "מי מסתתר":"animalChoice",
+ "First Letter Animals":"animalFirst",
+ "מי אני?":"animalRiddles",
+ "מי אני":"animalRiddles"
+};
+
+function makeExtra(kind,id,topic,level){
+ const data=fixContent(kind);
+ const card=document.createElement("article");
+ card.className="heCorrectedCard heRepairCard";
+ card.dataset.heRepairExtra=id;
+ card.innerHTML=`
+  <div style="font-size:35px">${topic==="מספרים"?"🔢":"🐾"}</div>
+  <h3>${escapeHTML(data.title)}</h3>
+  <p>${escapeHTML(data.instruction)}</p>
+  <small>${topic} | רמה ${level}</small>
+  <p>${done(id)?"✅ בוצע":"○ טרם בוצע"}</p>
+  <button type="button">פתיחת דף עבודה</button>`;
+ $("button",card).onclick=()=>openRepair(kind,id);
+ return card;
+}
+
+let correcting=false;
+let queued=false;
+
+function refresh(){
+ if(correcting)return;
+ const selection=currentSelection();
+ if(!selection?.grid)return;
+
+ correcting=true;
+ try{
+  const {topic,level,grid}=selection;
+
+  // Remove incorrectly located or duplicated activities.
+  $$(".heCorrectedCard",grid).forEach(card=>{
+   const title=getTitle(card);
+   const remove=
+    title==="Read and Color"||
+    (title==="Count and Write"&&level!==2)||
+    (title==="First Letter Animals"&&level!==1)||
+    (title==="ספרו חיות")||
+    (title==="ספרו את החיות");
+
+   if(remove)card.remove();
+  });
+
+  // Show the corrected original activities in their new levels.
+  if(topic==="בעלי חיים"&&level===1){
+   const id="legacy-animal-first-repaired";
+   if(!$(`[data-he-repair-extra="${id}"]`,grid)){
+    grid.append(makeExtra("animalFirst",id,topic,level));
+   }
+  }
+
+  if(topic==="מספרים"&&level===1){
+   const id="he-number-animal-count";
+   if(!$(`[data-he-repair-extra="${id}"]`,grid)){
+    grid.append(makeExtra("animalCount",id,topic,level));
+   }
+  }
+
+  // The older Count and Write is hidden from level 3.
+  // Level 2 already contains the new stars activity.
+
+ }finally{
+  correcting=false;
+ }
+}
+
+function scheduleRefresh(){
+ if(queued)return;
+ queued=true;
+ setTimeout(()=>{
+  queued=false;
+  refresh();
+ },0);
+}
+
+function init(){
+ const root=document.getElementById(ROOT);
+ if(!root)return;
+
+ const grid=$(".heCorrectedGrid",root);
+ if(!grid)return;
+
+ // Replace selected worksheet previews with corrected content.
+ root.addEventListener("click",event=>{
+  const button=event.target.closest(".heExtraOpen");
+  if(!button)return;
+
+  const card=button.closest(".heExtraCard");
+  if(!card)return;
+
+  const title=getTitle(card);
+  const kind=corrections[title];
+  if(!kind||kind==="animalFirst")return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+
+  openRepair(kind,card.dataset.extraId);
+ },true);
+
+ // Also handle the original Count and Write / First Letter
+ // Animals if an older card remains visible.
+ root.addEventListener("click",event=>{
+  const button=event.target.closest(".heUnifiedCard button");
+  if(!button)return;
+  const card=button.closest(".heCorrectedCard");
+  if(!card)return;
+
+  const title=getTitle(card);
+  const kind=corrections[title];
+  if(!kind)return;
+
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+
+  openRepair(kind,"legacy-repair-"+kind);
+ },true);
+
+ const observer=new MutationObserver(scheduleRefresh);
+ observer.observe(grid,{childList:true});
+
+ root.addEventListener("click",event=>{
+  if(event.target.closest(".heCorrectedButtons button")){
+   scheduleRefresh();
+  }
+ });
+
+ scheduleRefresh();
+}
+
+if(document.readyState==="loading"){
+ document.addEventListener("DOMContentLoaded",init);
+}else{
+ init();
+}
+})();
+</script>
+<!-- END HAPPY ENGLISH CLUB WORKSHEET REPAIRS -->
+
 </body>
 </html>
